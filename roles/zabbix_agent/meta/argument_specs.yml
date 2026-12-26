@@ -1,7 +1,7 @@
 ---
 argument_specs:
   main:
-    short_description: Hardened Zabbix agent 2 with file integrity and debsums items
+    short_description: Hardened Zabbix agent 2 with debsums items
     description:
       - Without zabbix_agent_server the agent is installed but stays disabled.
       - The service is left stopped; it starts on next boot.
@@ -13,4 +13,3 @@ argument_specs:
       zabbix_agent_key_sha256: {type: str, description: "SHA-256 of the Zabbix apt key."}
       zabbix_agent_server: {type: str, default: "", description: "Zabbix server address, allowed in ufw."}
       zabbix_agent_host_metadata: {type: str, default: linux, description: "HostMetadata for autoregistration."}
-      zabbix_agent_integrity_files: {type: list, elements: str, description: "Globs hashed by the integrity.state item."}

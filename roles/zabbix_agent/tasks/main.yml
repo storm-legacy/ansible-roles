@@ -36,25 +36,6 @@
     content: "UserParameter=debsums.check[*],sed -n 's/^$1=//p' /var/lib/debsums-check/status\n"
     mode: "0644"
 
-- name: Install integrity check
-  ansible.builtin.copy:
-    src: integrity-state
-    dest: /usr/local/bin/integrity-state
-    mode: "0755"
-
-- name: Write integrity file list
-  ansible.builtin.copy:
-    dest: /etc/zabbix/integrity-files
-    content: "{{ zabbix_agent_integrity_files | join('\\n') }}\n"
-    mode: "0644"
-
-# One key so the dpkg state and the hashes in a sample are consistent.
-- name: Expose file integrity to Zabbix
-  ansible.builtin.copy:
-    dest: /etc/zabbix/zabbix_agent2.d/integrity.conf
-    content: "UserParameter=integrity.state,/usr/local/bin/integrity-state\n"
-    mode: "0644"
-
 - name: Write server address
   ansible.builtin.copy:
     dest: /etc/zabbix/zabbix_agent2.d/server.conf

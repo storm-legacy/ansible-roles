@@ -7,7 +7,7 @@ Ansible collection of reusable roles for installing and configuring services on 
 | Role | Does | Required variables |
 |---|---|---|
 | `docker` | Docker CE, hardened daemon, ufw-docker | |
-| `zabbix_agent` | Zabbix agent 2 with file integrity and debsums items; Zabbix templates in `zabbix-templates/` | `zabbix_agent_server` to enable it |
+| `zabbix_agent` | Zabbix agent 2 with debsums items; Zabbix templates in `zabbix-templates/` | `zabbix_agent_server` to enable it |
 | `warpgate` | Warpgate bastion with one target per inventory host | `warpgate_admin_password`, `warpgate_client_key` |
 
 List every variable of a role with `ansible-doc -t role storm_legacy.ansible_ubuntu_roles.<role>`.

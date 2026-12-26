@@ -5,27 +5,3 @@ zabbix_agent_key_url: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
 zabbix_agent_key_sha256: caf7a03592bb0ce970bc5e3632fefd42f4ad62684f4de5cdeaf7c83046e28c56
 zabbix_agent_server: ""
 zabbix_agent_host_metadata: linux
-# Globs hashed by integrity-state; files must be readable by the zabbix user (root-only ones are left to auditd and etckeeper).
-zabbix_agent_integrity_files:
-  - /usr/sbin/sshd
-  - /usr/lib/openssh/*
-  - /usr/lib/cargo/bin/*
-  - /usr/bin/sudo
-  - /usr/bin/sudo.ws
-  - /usr/bin/su
-  - /usr/bin/login
-  - /usr/bin/passwd
-  - /usr/lib/x86_64-linux-gnu/security/*.so
-  - /usr/lib/x86_64-linux-gnu/libpam*.so*
-  - /usr/lib/x86_64-linux-gnu/libc.so.6
-  - /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
-  - /etc/pam.d/*
-  - /etc/security/*.conf
-  - /etc/ld.so.preload
-  - /etc/ld.so.conf.d/*
-  - /usr/sbin/zabbix_agent2
-  - /etc/zabbix/zabbix_agent2.conf
-  - /etc/zabbix/integrity-files
-  - /usr/local/bin/integrity-state
-  - /usr/bin/debsums
-  - /usr/local/sbin/debsums-check
