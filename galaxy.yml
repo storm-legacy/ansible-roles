@@ -1,7 +1,7 @@
 ---
 namespace: storm_legacy
 name: ansible_ubuntu_roles
-version: 0.0.0 # set by mise run release
+version: 0.1.0 # set by mise run release
 readme: README.md
 authors:
   - storm-legacy
