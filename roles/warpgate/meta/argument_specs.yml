@@ -1,0 +1,21 @@
+---
+argument_specs:
+  main:
+    short_description: Warpgate bastion with one SSH target per inventory host
+    description:
+      - Setup runs once; later admin changes belong in the web UI.
+      - Targets are added, never deleted; remove them in the web UI.
+    options:
+      warpgate_version: {type: str, description: "Release tag."}
+      warpgate_sha256: {type: str, description: "SHA-256 of the x86_64 Linux binary."}
+      warpgate_url: {type: str, description: "Binary URL; point it at a mirror without internet access."}
+      warpgate_config: {type: path, default: /etc/warpgate.yaml, description: "Config file."}
+      warpgate_data: {type: path, default: /var/lib/warpgate, description: "Data directory."}
+      warpgate_ssh_port: {type: int, default: 2222, description: "SSH listener port."}
+      warpgate_http_port: {type: int, default: 8888, description: "Web UI port."}
+      warpgate_resources: {type: path, default: /etc/warpgate-resources.yaml, description: "Generated resources file."}
+      warpgate_admin_password: {type: str, required: true, no_log: true, description: "Initial admin password."}
+      warpgate_client_key: {type: str, required: true, no_log: true, description: "Private key Warpgate uses on targets."}
+      warpgate_client_key_name: {type: str, default: ansible, description: "Name of the client key resource."}
+      warpgate_targets: {type: list, elements: str, description: "Target hosts; defaults to all others in the inventory."}
+      warpgate_groups: {type: list, elements: str, description: "Target groups; defaults to the targets' inventory groups."}

@@ -1,0 +1,116 @@
+---
+- name: Fetch Zabbix apt key
+  ansible.builtin.get_url:
+    url: "{{ zabbix_agent_key_url }}"
+    dest: /etc/apt/keyrings/zabbix.gpg
+    checksum: "sha256:{{ zabbix_agent_key_sha256 }}"
+    mode: "0644"
+
+- name: Add Zabbix apt repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/zabbix.sources
+    content: |
+      Types: deb
+      URIs: {{ zabbix_agent_apt_url }}
+      Suites: {{ ansible_facts.distribution_release }}
+      Components: main
+      Signed-By: /etc/apt/keyrings/zabbix.gpg
+    mode: "0644"
+
+- name: Install Zabbix agent 2
+  ansible.builtin.apt:
+    name: zabbix-agent2
+    state: present
+    update_cache: true
+
+- name: Write agent config
+  ansible.builtin.template:
+    src: zabbix_agent2.conf.j2
+    dest: /etc/zabbix/zabbix_agent2.conf
+    mode: "0644"
+
+# Keys: debsums.check[failed], debsums.check[time], debsums.check[exit_code].
+- name: Expose package verification to Zabbix
+  ansible.builtin.copy:
+    dest: /etc/zabbix/zabbix_agent2.d/debsums.conf
+    content: "UserParameter=debsums.check[*],sed -n 's/^$1=//p' /var/lib/debsums-check/status\n"
+    mode: "0644"
+
+- name: Install integrity check
+  ansible.builtin.copy:
+    src: integrity-state
+    dest: /usr/local/bin/integrity-state
+    mode: "0755"
+
+- name: Write integrity file list
+  ansible.builtin.copy:
+    dest: /etc/zabbix/integrity-files
+    content: "{{ zabbix_agent_integrity_files | join('\\n') }}\n"
+    mode: "0644"
+
+# One key so the dpkg state and the hashes in a sample are consistent.
+- name: Expose file integrity to Zabbix
+  ansible.builtin.copy:
+    dest: /etc/zabbix/zabbix_agent2.d/integrity.conf
+    content: "UserParameter=integrity.state,/usr/local/bin/integrity-state\n"
+    mode: "0644"
+
+- name: Write server address
+  ansible.builtin.copy:
+    dest: /etc/zabbix/zabbix_agent2.d/server.conf
+    content: |
+      Server={{ zabbix_agent_server }}
+      ServerActive={{ zabbix_agent_server }}
+    mode: "0644"
+  when: zabbix_agent_server | length > 0
+
+- name: Validate agent config
+  ansible.builtin.command: zabbix_agent2 -T -c /etc/zabbix/zabbix_agent2.conf
+  changed_when: false
+  when: zabbix_agent_server | length > 0
+
+- name: Create agent unit drop-in dir
+  ansible.builtin.file:
+    path: /etc/systemd/system/zabbix-agent2.service.d
+    state: directory
+    mode: "0755"
+
+- name: Harden agent unit
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/zabbix-agent2.service.d/hardening.conf
+    content: |
+      [Service]
+      NoNewPrivileges=yes
+      PrivateTmp=yes
+      ProtectSystem=full
+      ProtectHome=read-only
+      ProtectKernelTunables=yes
+      ProtectControlGroups=yes
+    mode: "0644"
+
+# Stopped so the build VM never registers itself; clones start it on boot.
+# Without a server the agent cannot start, so it stays disabled until deploy writes server.conf.
+- name: Set agent service state
+  ansible.builtin.systemd_service:
+    name: zabbix-agent2
+    enabled: "{{ zabbix_agent_server | length > 0 }}"
+    state: stopped
+    daemon_reload: true
+
+- name: Allow passive checks from server
+  community.general.ufw:
+    rule: allow
+    direction: in
+    from_ip: "{{ zabbix_agent_server }}"
+    to_port: "10050"
+    proto: tcp
+  when: zabbix_agent_server | length > 0
+
+- name: Allow active checks to server
+  community.general.ufw:
+    rule: allow
+    direction: out
+    to_ip: "{{ zabbix_agent_server }}"
+    to_port: "10051"
+    proto: tcp
+  when: zabbix_agent_server | length > 0

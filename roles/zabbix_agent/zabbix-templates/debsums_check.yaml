@@ -1,0 +1,56 @@
+---
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: fa8771236c8446b9974972e07783c15e
+      name: Templates/Custom
+  templates:
+    - uuid: d17a6f804f6e43a1982ac9f8c67448f6
+      template: Debsums check
+      name: Debsums check
+      description: Weekly package file verification from /var/lib/debsums-check/status, written by the packages role.
+      groups:
+        - name: Templates/Custom
+      items:
+        - uuid: 3ab4d9c520e4409e96ea49e52a48899e
+          name: 'Debsums: changed or missing files'
+          type: ZABBIX_ACTIVE
+          key: 'debsums.check[failed]'
+          delay: 1h
+          tags:
+            - tag: component
+              value: security
+          triggers:
+            - uuid: 7ebcbc663ed14aa599ee5f29c5c9e176
+              expression: 'last(/Debsums check/debsums.check[failed])>0'
+              name: 'Package files changed or missing on {HOST.NAME}'
+              priority: HIGH
+              description: 'Run /usr/local/sbin/debsums-check or see journalctl -u debsums-check for the file list.'
+        - uuid: 1eefad3ab70b4a0aa5a091000b77ee6f
+          name: 'Debsums: check exit code'
+          type: ZABBIX_ACTIVE
+          key: 'debsums.check[exit_code]'
+          delay: 1h
+          description: '0 clean, 1 changed or missing files, 2 debsums error.'
+          tags:
+            - tag: component
+              value: security
+          triggers:
+            - uuid: 71c166e13d4842118b7393605c931579
+              expression: 'last(/Debsums check/debsums.check[exit_code])>=2'
+              name: 'Debsums check failed to run on {HOST.NAME}'
+              priority: WARNING
+        - uuid: bc038ead47584319992e14fd83c7f954
+          name: 'Debsums: last check'
+          type: ZABBIX_ACTIVE
+          key: 'debsums.check[time]'
+          delay: 1h
+          units: unixtime
+          tags:
+            - tag: component
+              value: security
+          triggers:
+            - uuid: b921c8c3ea68421296eb07bc607a444a
+              expression: 'now()-last(/Debsums check/debsums.check[time])>8d'
+              name: 'Debsums check has not run for 8 days on {HOST.NAME}'
+              priority: WARNING

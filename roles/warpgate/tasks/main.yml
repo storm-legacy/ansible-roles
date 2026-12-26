@@ -1,0 +1,81 @@
+---
+- name: Require secrets
+  ansible.builtin.assert:
+    that:
+      - warpgate_admin_password | length > 0
+      - warpgate_client_key | length > 0
+    fail_msg: Set warpgate_admin_password and warpgate_client_key
+  no_log: true
+
+- name: Download Warpgate
+  ansible.builtin.get_url:
+    url: "{{ warpgate_url }}"
+    dest: /usr/local/bin/warpgate
+    checksum: "sha256:{{ warpgate_sha256 }}"
+    mode: "0755"
+  notify: Restart Warpgate
+
+# Runs once: writes the config, creates the admin user and keys. Later changes are made in the web UI.
+# IPv4 only: with IPv6 disabled, Warpgate's default [::] fails to bind.
+- name: Set up Warpgate
+  ansible.builtin.command:
+    cmd: >-
+      /usr/local/bin/warpgate --config {{ warpgate_config }} unattended-setup
+      --data-path {{ warpgate_data }} --http-port {{ warpgate_http_port }} --ssh-port {{ warpgate_ssh_port }}
+      --record-sessions --external-host {{ ansible_host }} --listen-address 0.0.0.0
+    creates: "{{ warpgate_config }}"
+  environment:
+    WARPGATE_ADMIN_PASSWORD: "{{ warpgate_admin_password }}"
+  no_log: true
+
+# The unit from https://warpgate.null.page/systemd/
+- name: Install Warpgate service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/warpgate.service
+    content: |
+      [Unit]
+      Description=Warpgate
+      After=network.target
+      StartLimitIntervalSec=0
+
+      [Service]
+      Type=notify
+      Restart=always
+      RestartSec=5
+      ExecStart=/usr/local/bin/warpgate --config {{ warpgate_config }} run
+
+      [Install]
+      WantedBy=multi-user.target
+    mode: "0644"
+  notify: Restart Warpgate
+
+- name: Start Warpgate
+  ansible.builtin.systemd_service:
+    name: warpgate
+    enabled: true
+    state: started
+    daemon_reload: true
+
+# Warpgate's SSH client key (its public key must be authorized on the targets) and one target per host.
+# `config apply` never deletes: a removed host's target stays until deleted in the web UI.
+- name: Write Warpgate resources
+  ansible.builtin.template:
+    src: resources.yaml.j2
+    dest: "{{ warpgate_resources }}"
+    mode: "0600"
+  no_log: true # holds the private key
+
+# Output may show the key: on failure, run the same command on the host.
+- name: Plan Warpgate resources
+  ansible.builtin.command: /usr/local/bin/warpgate --config {{ warpgate_config }} config plan {{ warpgate_resources }}
+  register: warpgate_plan
+  changed_when: false
+  failed_when: warpgate_plan.rc not in [0, 3] # 3: changes pending
+  no_log: true
+
+- name: Apply Warpgate resources
+  ansible.builtin.command: /usr/local/bin/warpgate --config {{ warpgate_config }} config apply --yes {{ warpgate_resources }}
+  when: warpgate_plan.rc == 3
+  changed_when: true
+  no_log: true
+  notify: Restart Warpgate

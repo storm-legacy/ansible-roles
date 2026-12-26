@@ -1,0 +1,15 @@
+# Per-host settings (Server, PSK) belong in zabbix_agent2.d/*.conf.
+PidFile=/run/zabbix/zabbix_agent2.pid
+LogFile=/var/log/zabbix/zabbix_agent2.log
+LogFileSize=0
+HostnameItem=system.hostname
+HostMetadata={{ zabbix_agent_host_metadata }}
+DenyKey=system.run[*]
+Plugins.SystemRun.LogRemoteCommands=1
+Timeout=10
+RefreshActiveChecks=600
+ForceActiveChecksOnStart=1
+PluginSocket=/run/zabbix/agent.plugin.sock
+ControlSocket=/run/zabbix/agent.sock
+Include=/etc/zabbix/zabbix_agent2.d/plugins.d/*.conf
+Include=/etc/zabbix/zabbix_agent2.d/*.conf

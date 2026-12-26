@@ -1,0 +1,18 @@
+---
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+docker_apt_url: https://download.docker.com/linux/ubuntu
+docker_key_url: "{{ docker_apt_url }}/gpg"
+docker_key_sha256: 1500c1f56fa9e26b9b8f42452a553675796ade0807cdce11975eb98170b3a570
+docker_users: []
+docker_apps_dir: /opt/docker
+docker_address_pool: 172.16.0.0/12
+# Docker's own default for docker0. Must be inside docker_address_pool, or ufw-docker does not filter it.
+docker_bridge_ip: 172.17.0.1/16
+docker_ufw_docker_version: "251123"
+docker_ufw_docker_sha256: c3e5f0bf6061a3a2e7d7ac06abc80665707d2f4c91e90d76f22e4168863fb472
+docker_ufw_docker_url: "https://raw.githubusercontent.com/chaifeng/ufw-docker/{{ docker_ufw_docker_version }}/ufw-docker"

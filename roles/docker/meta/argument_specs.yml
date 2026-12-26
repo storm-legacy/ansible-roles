@@ -1,0 +1,17 @@
+---
+argument_specs:
+  main:
+    short_description: Install Docker CE with a hardened daemon and ufw-docker
+    description: Needs ufw installed and enabled. Run after any ufw reset, which drops the ufw-docker rules.
+    options:
+      docker_packages: {type: list, elements: str, description: "Packages from the Docker apt repository."}
+      docker_apt_url: {type: str, default: "https://download.docker.com/linux/ubuntu", description: "Docker apt repository or its mirror."}
+      docker_key_url: {type: str, default: "{{ docker_apt_url }}/gpg", description: "Docker apt key."}
+      docker_key_sha256: {type: str, description: "SHA-256 of the Docker apt key."}
+      docker_users: {type: list, elements: str, default: [], description: "Existing users added to the docker group."}
+      docker_apps_dir: {type: path, default: /opt/docker, description: "Setgid directory owned by the docker group."}
+      docker_address_pool: {type: str, default: 172.16.0.0/12, description: "Pool for all Docker networks; ufw-docker filters it."}
+      docker_bridge_ip: {type: str, default: 172.17.0.1/16, description: "Address of docker0, the default bridge; must be inside docker_address_pool."}
+      docker_ufw_docker_version: {type: str, description: "ufw-docker git tag."}
+      docker_ufw_docker_sha256: {type: str, description: "SHA-256 of the ufw-docker script."}
+      docker_ufw_docker_url: {type: str, description: "ufw-docker script URL; point it at a mirror without internet access."}

@@ -1,0 +1,35 @@
+# Applied with `warpgate config apply`; written by Ansible from the inventory.
+apiVersion: warpgate/v1
+kind: SshClientKey
+metadata:
+  name: {{ warpgate_client_key_name }}
+spec:
+  private_key: |
+    {{ warpgate_client_key | trim | indent(4) }}
+{% for group in warpgate_groups %}
+---
+apiVersion: warpgate/v1
+kind: TargetGroup
+metadata:
+  name: {{ group }}
+spec:
+  description: Inventory group {{ group }}
+{% endfor %}
+{% for host in warpgate_targets %}
+---
+apiVersion: warpgate/v1
+kind: Target
+metadata:
+  name: {{ host }}
+spec:
+  group: {{ hostvars[host].group_names | first }}
+  roles: [admin]
+  options:
+    ssh:
+      host: {{ hostvars[host].ansible_host }}
+      port: {{ hostvars[host].ansible_port | default(22) }}
+      username: {{ hostvars[host].ansible_user | default('root') }}
+      auth:
+        kind: publickey
+        key_id: {{ warpgate_client_key_name }}
+{% endfor %}

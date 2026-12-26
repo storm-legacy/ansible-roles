@@ -1,0 +1,108 @@
+---
+- name: Fetch Docker apt key
+  ansible.builtin.get_url:
+    url: "{{ docker_key_url }}"
+    dest: /etc/apt/keyrings/docker.asc
+    checksum: "sha256:{{ docker_key_sha256 }}"
+    mode: "0644"
+
+- name: Add Docker apt repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/docker.sources
+    content: |
+      Types: deb
+      URIs: {{ docker_apt_url }}
+      Suites: {{ ansible_facts.distribution_release }}
+      Components: stable
+      Signed-By: /etc/apt/keyrings/docker.asc
+    mode: "0644"
+
+- name: Install Docker
+  ansible.builtin.apt:
+    name: "{{ docker_packages }}"
+    state: present
+    update_cache: true
+
+# ufw-docker only lets containers through for subnets it is told about, so all networks come from one pool.
+- name: Configure daemon
+  ansible.builtin.copy:
+    dest: /etc/docker/daemon.json
+    content: "{{ docker_daemon | to_nice_json }}\n"
+    mode: "0644"
+    validate: dockerd --validate --config-file %s
+  vars:
+    docker_daemon:
+      default-address-pools: [{base: "{{ docker_address_pool }}", size: 24}]
+      bip: "{{ docker_bridge_ip }}"
+      log-driver: local
+      log-opts: {max-size: 250m, max-file: "5"}
+      default-shm-size: 256m
+      live-restore: true
+      no-new-privileges: true
+      icc: false
+      userland-proxy: false
+      init: true
+      # Hardened hosts may have IPv6 disabled, and ip6tables calls fail without the stack.
+      ipv6: false
+      ip6tables: false
+
+- name: Restart Docker
+  ansible.builtin.systemd_service:
+    name: docker
+    enabled: true
+    state: restarted
+
+- name: Read existing users
+  ansible.builtin.getent:
+    database: passwd
+
+# The user module would silently create a missing user.
+- name: Require docker users to exist
+  ansible.builtin.assert:
+    that: item in ansible_facts.getent_passwd
+    fail_msg: "User {{ item }} does not exist; run the role that creates it first"
+  loop: "{{ docker_users }}"
+
+- name: Add users to docker group
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: docker
+    append: true
+  loop: "{{ docker_users }}"
+
+# Setgid keeps new files in the docker group.
+- name: Create apps directory
+  ansible.builtin.file:
+    path: "{{ docker_apps_dir }}"
+    state: directory
+    owner: root
+    group: docker
+    mode: "2770"
+
+- name: Read Docker security options
+  ansible.builtin.command: docker info --format json
+  register: docker_security
+  changed_when: false
+
+- name: Require AppArmor confinement
+  ansible.builtin.assert:
+    that: (docker_security.stdout | from_json).SecurityOptions | select('match', 'name=apparmor(,|$)') | length > 0
+    fail_msg: Docker runs without AppArmor; is apparmor_parser installed?
+
+- name: Install ufw-docker
+  ansible.builtin.get_url:
+    url: "{{ docker_ufw_docker_url }}"
+    dest: /usr/local/bin/ufw-docker
+    checksum: "sha256:{{ docker_ufw_docker_sha256 }}"
+    mode: "0755"
+
+# Must run after any ufw reset, which would drop these after.rules entries.
+- name: Route published ports through ufw
+  ansible.builtin.command: ufw-docker install --docker-subnets {{ docker_address_pool }}
+  register: docker_ufw
+  changed_when: "'Backing up' in docker_ufw.stderr"
+
+- name: Restart ufw
+  ansible.builtin.systemd_service:
+    name: ufw
+    state: restarted

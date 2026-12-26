@@ -1,0 +1,19 @@
+---
+# The binary is replaced and Warpgate restarted on upgrade; it migrates its database on start.
+warpgate_version: v0.32.0
+warpgate_sha256: a38edbd7f4a60fb64d2924992cc575190ef918b76601997f6b6dc84e9200e257
+warpgate_url: "https://github.com/warp-tech/warpgate/releases/download/{{ warpgate_version }}/warpgate-{{ warpgate_version }}-x86_64-linux"
+
+warpgate_config: /etc/warpgate.yaml
+warpgate_data: /var/lib/warpgate
+warpgate_ssh_port: 2222
+warpgate_http_port: 8888
+warpgate_resources: /etc/warpgate-resources.yaml
+# Required, keep them in a vault: the initial admin password and the private key Warpgate uses on targets.
+warpgate_admin_password: ""
+warpgate_client_key: ""
+warpgate_client_key_name: ansible
+# Every inventory host but this one; "admin" is the role unattended setup gives the admin user.
+warpgate_targets: "{{ groups['all'] | difference([inventory_hostname, 'localhost']) | sort }}"
+# One Warpgate target group per inventory group.
+warpgate_groups: "{{ warpgate_targets | map('extract', hostvars, 'group_names') | flatten | unique | sort }}"

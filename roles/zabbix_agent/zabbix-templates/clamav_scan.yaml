@@ -1,0 +1,32 @@
+---
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: fa8771236c8446b9974972e07783c15e
+      name: Templates/Custom
+  templates:
+    - uuid: 4e14907fda7848ceb4235840994f571e
+      template: ClamAV scan
+      name: ClamAV scan
+      description: Scan results from /var/lib/clamav-scan/status, written by the clamav role. Link only to hosts with the scan enabled.
+      groups:
+        - name: Templates/Custom
+      items:
+        - uuid: b93f2cf039844b258a397c35b1927ffd
+          name: 'ClamAV: scan exit code'
+          type: ZABBIX_ACTIVE
+          key: 'clamav.scan[exit_code]'
+          delay: 10m
+          description: '0 clean, 1 infected files found (listed in journalctl -u clamav-scan), 2 scan error, 137 OOM-killed.'
+          tags:
+            - tag: component
+              value: security
+        - uuid: bbed71718639414d8838b1694ee8ab37
+          name: 'ClamAV: last scan'
+          type: ZABBIX_ACTIVE
+          key: 'clamav.scan[time]'
+          delay: 10m
+          units: unixtime
+          tags:
+            - tag: component
+              value: security

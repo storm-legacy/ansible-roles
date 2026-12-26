@@ -1,0 +1,30 @@
+#!/usr/bin/python3 -I
+# Hashes for Zabbix, which keeps the history off the host: a root attacker can rewrite
+# files and dpkg's md5sums here, but not the values Zabbix already stored.
+import glob
+import hashlib
+import json
+import os
+
+
+def sha256(path):
+    try:
+        with open(path, "rb") as f:
+            return hashlib.file_digest(f, "sha256").hexdigest()
+    except OSError as e:
+        return e.strerror
+
+
+with open("/etc/zabbix/integrity-files") as f:
+    patterns = f.read().split()
+paths = sorted({p for pattern in patterns for p in glob.glob(pattern) if os.path.isfile(p)})
+
+md5sums = hashlib.sha256()
+for path in sorted(glob.glob("/var/lib/dpkg/info/*.md5sums")):
+    md5sums.update(path.encode() + b"\0" + sha256(path).encode() + b"\n")
+
+print(json.dumps({
+    "dpkg": int(os.stat("/var/lib/dpkg/status").st_mtime),
+    "md5sums": md5sums.hexdigest(),
+    "files": "".join(f"{sha256(p)}  {p}\n" for p in paths),
+}))
