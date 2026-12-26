@@ -1,7 +1,7 @@
 ---
 zabbix_export:
-  version: '7.0'
-  template_groups:
+  version: '6.0'
+  groups:
     - uuid: fa8771236c8446b9974972e07783c15e
       name: Templates/Custom
   templates:

@@ -41,6 +41,7 @@ Needs ansible-core 2.17 or newer. See [installing and air-gapped use](https://gi
 Hardening roles, such as the firewall and sshd setup, are not here. They belong to the `storm_legacy.ansible_hardening` collection in [ansible-hardening-roles](https://github.com/storm-legacy/ansible-hardening-roles). The roles here also run without it.
 
 - `docker` needs `ufw` installed and enabled, and so does `zabbix_agent` once `zabbix_agent_server` is set. Run them after anything that resets ufw, or their rules are lost.
+- `zabbix_agent` installs Zabbix 7.0; set `zabbix_agent_version: "6.0"` for a 6.0 server. A host that already has the agent keeps its version until you remove the package.
 - `zabbix_agent` always leaves the agent stopped, so a machine image never registers itself. It starts on the next boot.
 - The debsums and ClamAV items of `zabbix_agent` only have data on hosts that use the `packages` and `clamav` roles of the hardening collection.
 - `docker` and `warpgate` use IPv4 only, so they also work on hosts with IPv6 disabled.

@@ -12,9 +12,19 @@
     content: |
       Types: deb
       URIs: {{ zabbix_agent_apt_url }}
-      Suites: {{ ansible_facts.distribution_release }}
+      Suites: {{ zabbix_agent_apt_suite }}
       Components: main
       Signed-By: /etc/apt/keyrings/zabbix.gpg
+    mode: "0644"
+
+# Ubuntu ships its own zabbix-agent2, which apt would choose when its version is higher.
+- name: Prefer packages from the Zabbix repository
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/zabbix
+    content: |
+      Package: zabbix-*
+      Pin: release o=Zabbix
+      Pin-Priority: 990
     mode: "0644"
 
 - name: Install Zabbix agent 2
@@ -48,7 +58,9 @@
 - name: Validate agent config
   ansible.builtin.command: zabbix_agent2 -T -c /etc/zabbix/zabbix_agent2.conf
   changed_when: false
-  when: zabbix_agent_server | length > 0
+  when:
+    - zabbix_agent_server | length > 0
+    - zabbix_agent_version is version('7.0', '>=') # 6.0 has no -T
 
 - name: Create agent unit drop-in dir
   ansible.builtin.file:

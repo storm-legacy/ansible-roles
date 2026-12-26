@@ -7,8 +7,9 @@ argument_specs:
       - The service is left stopped; it starts on next boot.
       - Matching Zabbix templates are in the role's zabbix-templates directory.
     options:
-      zabbix_agent_version: {type: str, default: "7.0", description: "Zabbix repository version."}
+      zabbix_agent_version: {type: str, default: "7.0", description: "Zabbix repository version, 6.0 or 7.0; must not be newer than the server."}
       zabbix_agent_apt_url: {type: str, description: "Zabbix apt repository or its mirror."}
+      zabbix_agent_apt_suite: {type: str, description: "Suite in the apt repository; the host's release, or noble for 6.0 on resolute."}
       zabbix_agent_key_url: {type: str, description: "Zabbix apt key."}
       zabbix_agent_key_sha256: {type: str, description: "SHA-256 of the Zabbix apt key."}
       zabbix_agent_server: {type: str, default: "", description: "Zabbix server address, allowed in ufw."}

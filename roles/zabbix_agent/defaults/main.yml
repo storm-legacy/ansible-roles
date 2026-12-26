@@ -1,6 +1,10 @@
 ---
 zabbix_agent_version: "7.0"
 zabbix_agent_apt_url: "https://repo.zabbix.com/zabbix/{{ zabbix_agent_version }}/ubuntu"
+# Zabbix 6.0 has no packages for Ubuntu 26.04 (resolute); the 24.04 (noble) ones have all their dependencies there.
+zabbix_agent_apt_suite: >-
+  {{ 'noble' if zabbix_agent_version is version('6.0', '==') and ansible_facts.distribution_release == 'resolute'
+  else ansible_facts.distribution_release }}
 zabbix_agent_key_url: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
 zabbix_agent_key_sha256: caf7a03592bb0ce970bc5e3632fefd42f4ad62684f4de5cdeaf7c83046e28c56
 zabbix_agent_server: ""
