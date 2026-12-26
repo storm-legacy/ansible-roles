@@ -11,8 +11,8 @@ license:
 tags: [infrastructure, ubuntu, docker, warpgate, zabbix]
 dependencies:
   community.general: ">=10.0.0"
-repository: https://github.com/storm-legacy/ansible-ubuntu-roles
-issues: https://github.com/storm-legacy/ansible-ubuntu-roles/issues
+repository: https://github.com/storm-legacy/ansible-roles
+issues: https://github.com/storm-legacy/ansible-roles/issues
 build_ignore:
   - .agents
   - .ansible

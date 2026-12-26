@@ -1,6 +1,9 @@
-# ansible-ubuntu-roles
+# ansible-roles
 
-Ansible collection of reusable roles for installing and configuring services on Linux servers. Versions and checksums are pinned, and download URLs can point to internal mirrors for air-gapped networks. Meant to be used together with [ansible-hardening-roles](https://github.com/storm-legacy/ansible-hardening-roles), which secures the hosts themselves.
+> [!WARNING]
+> **Work in progress.** These roles support Ubuntu only (24.04 and 26.04, x86_64). Expect breaking changes.
+
+Ansible collection of reusable roles for installing and configuring services on servers. Versions and checksums are pinned, and download URLs can point to internal mirrors for air-gapped networks. Meant to be used together with [ansible-hardening-roles](https://github.com/storm-legacy/ansible-hardening-roles), which secures the hosts themselves.
 
 ## Roles
 
@@ -17,7 +20,7 @@ List every variable of a role with `ansible-doc -t role storm_legacy.ansible_ubu
 ```yaml
 # requirements.yml
 collections:
-  - name: https://github.com/storm-legacy/ansible-ubuntu-roles.git
+  - name: https://github.com/storm-legacy/ansible-roles.git
     type: git
     version: v0.1.0
 ```
@@ -34,7 +37,7 @@ ansible-galaxy collection install -r requirements.yml -p collections
     - storm_legacy.ansible_ubuntu_roles.docker
 ```
 
-Needs ansible-core 2.17 or newer. See [installing and air-gapped use](https://github.com/storm-legacy/ansible-ubuntu-roles/blob/main/docs/guides/30-installing.md).
+Needs ansible-core 2.17 or newer. See [installing and air-gapped use](https://github.com/storm-legacy/ansible-roles/blob/main/docs/guides/30-installing.md).
 
 ## Requirements on the host
 
@@ -55,7 +58,7 @@ mise run init
 mise run lint
 ```
 
-See [CONTRIBUTING.md](https://github.com/storm-legacy/ansible-ubuntu-roles/blob/main/CONTRIBUTING.md).
+See [CONTRIBUTING.md](https://github.com/storm-legacy/ansible-roles/blob/main/CONTRIBUTING.md).
 
 ## License
 

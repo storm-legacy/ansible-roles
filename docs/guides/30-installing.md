@@ -10,7 +10,7 @@ Add the collection to the project's `requirements.yml`.
 
 ```yaml
 collections:
-  - name: https://github.com/storm-legacy/ansible-ubuntu-roles.git
+  - name: https://github.com/storm-legacy/ansible-roles.git
     type: git
     version: v0.1.0
 ```
